@@ -4,54 +4,12 @@ import {
   crearProducto,
   existeCooperativa,
   productosDeCooperativa,
-  type Producto,
 } from '../datos/productos.js';
 import { soloAdmin } from '../middlewares/soloAdmin.js';
+import { enteroPositivo, numeroPositivo } from '../validaciones/comun.js';
+import { validarProductoNuevo } from '../validaciones/productos.js';
 
 export const rutasProductos = Router();
-
-function enteroPositivo(valor: unknown): number | null {
-  const n = Number(valor);
-  return Number.isInteger(n) && n > 0 ? n : null;
-}
-
-function enteroNoNegativo(valor: unknown): number | null {
-  const n = Number(valor);
-  return Number.isInteger(n) && n >= 0 ? n : null;
-}
-
-function numeroPositivo(valor: unknown): number | null {
-  const n = Number(valor);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-function datosProducto(cuerpo: unknown): Omit<Producto, 'id'> | null {
-  if (typeof cuerpo !== 'object' || cuerpo === null) {
-    return null;
-  }
-
-  const { cooperativaId, nombre, precio, stock } = cuerpo as Record<string, unknown>;
-  const cooperativa = enteroPositivo(cooperativaId);
-  const precioValido = numeroPositivo(precio);
-  const stockValido = stock === undefined ? 0 : enteroNoNegativo(stock);
-
-  if (cooperativa === null || precioValido === null || stockValido === null) {
-    return null;
-  }
-  if (typeof nombre !== 'string' || nombre.trim() === '') {
-    return null;
-  }
-  if (!existeCooperativa(cooperativa)) {
-    return null;
-  }
-
-  return {
-    cooperativaId: cooperativa,
-    nombre: nombre.trim(),
-    precio: precioValido,
-    stock: stockValido,
-  };
-}
 
 // GET /productos?cooperativaId=3&pagina=1&precioMax=20000
 // `coop` se mantiene como alias por compatibilidad con el contrato anterior.
@@ -85,8 +43,9 @@ rutasProductos.get('/productos', (req, res) => {
 
 // POST /productos: alta de un producto nuevo (solo administración)
 rutasProductos.post('/productos', soloAdmin, (req, res) => {
-  const datos = datosProducto(req.body);
-  if (datos === null) {
+  const datos = validarProductoNuevo(req.body);
+
+  if (datos === null || !existeCooperativa(datos.cooperativaId)) {
     res.status(400).json({ error: 'Datos inválidos' });
     return;
   }
