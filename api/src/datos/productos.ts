@@ -39,6 +39,14 @@ export function productosDeCooperativa(cooperativaId: number, pagina: number): P
   return productos.filter((p) => p.cooperativaId === cooperativaId).slice(desde, desde + TAMANO_PAGINA);
 }
 
+export function crearProducto(datos: Omit<Producto, 'id'>): Producto {
+  // Se toma el id más alto en uso para no repetirlo después de un borrado.
+  const id = productos.reduce((maximo, p) => Math.max(maximo, p.id), 0) + 1;
+  const nuevo: Producto = { id, ...datos };
+  productos.push(nuevo);
+  return nuevo;
+}
+
 export function borrarProducto(id: number): boolean {
   const antes = productos.length;
   productos = productos.filter((p) => p.id !== id);

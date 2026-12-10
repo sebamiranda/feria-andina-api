@@ -37,12 +37,98 @@ describe('GET /productos', () => {
   });
 });
 
+describe('filtro por precio', () => {
+  it('devuelve solo los productos que no superan el precio máximo', async () => {
+    const res = await request(app).get('/productos?coop=1&precioMax=20000');
+    expect(res.status).toBe(200);
+    expect(res.body.map((p: { nombre: string }) => p.nombre)).toEqual(['Bufanda de alpaca']);
+  });
+
+  it('sin coincidencias: 200 con []', async () => {
+    const res = await request(app).get('/productos?coop=1&precioMax=1000');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  it('precioMax inválido: 400', async () => {
+    const texto = await request(app).get('/productos?coop=1&precioMax=abc');
+    expect(texto.status).toBe(400);
+
+    const negativo = await request(app).get('/productos?coop=1&precioMax=-10');
+    expect(negativo.status).toBe(400);
+  });
+});
+
+describe('POST /productos', () => {
+  const productoValido = { cooperativaId: 2, nombre: 'Dulce de cayote', precio: 6000 };
+
+  it('sin token: 401 y no crea', async () => {
+    const res = await request(app).post('/productos').send(productoValido);
+    expect(res.status).toBe(401);
+
+    const lista = await request(app).get('/productos?coop=2');
+    expect(lista.body).toHaveLength(1);
+  });
+
+  it('con token: 201 y aparece en la lista', async () => {
+    const res = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'token-de-prueba')
+      .send(productoValido);
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject(productoValido);
+
+    const lista = await request(app).get('/productos?coop=2');
+    expect(lista.body.map((p: { nombre: string }) => p.nombre)).toContain('Dulce de cayote');
+  });
+
+  it('con token pero datos inválidos: 400', async () => {
+    const sinNombre = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'token-de-prueba')
+      .send({ cooperativaId: 2, precio: 6000 });
+    expect(sinNombre.status).toBe(400);
+
+    const precioNegativo = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'token-de-prueba')
+      .send({ cooperativaId: 2, nombre: 'Prueba', precio: -1 });
+    expect(precioNegativo.status).toBe(400);
+
+    const cooperativaInexistente = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'token-de-prueba')
+      .send({ cooperativaId: 99, nombre: 'Prueba', precio: 100 });
+    expect(cooperativaInexistente.status).toBe(400);
+  });
+
+  it('no repite el id después de borrar un producto intermedio', async () => {
+    await request(app).delete('/productos/1').set('x-token-admin', 'token-de-prueba');
+
+    const res = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'token-de-prueba')
+      .send(productoValido);
+
+    expect(res.status).toBe(201);
+    // Quedan los ids 2, 3, 4 y 5: el nuevo tiene que ser 6, no 5.
+    expect(res.body.id).toBe(6);
+  });
+});
+
 describe('DELETE /productos/:id', () => {
   it('sin token: 401 y no borra', async () => {
     const res = await request(app).delete('/productos/1');
     expect(res.status).toBe(401);
     const lista = await request(app).get('/productos?coop=1');
     expect(lista.body).toHaveLength(2);
+  });
+
+  it('si falta TOKEN_ADMIN falla cerrado: 401', async () => {
+    delete process.env.TOKEN_ADMIN;
+
+    const res = await request(app).delete('/productos/1').set('x-token-admin', 'cualquiera');
+    expect(res.status).toBe(401);
   });
 
   it('con token: 204 y el producto ya no está', async () => {
