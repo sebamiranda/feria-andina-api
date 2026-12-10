@@ -91,7 +91,7 @@ export function borrarProducto(id: number): boolean {
 }
 
 export function reiniciarDatos(): void {
-  db.exec('DELETE FROM productos; DELETE FROM cooperativas;');
+  db.exec('DELETE FROM pedido_items; DELETE FROM pedidos; DELETE FROM productos; DELETE FROM cooperativas;');
 
   const insertarCooperativa = db.prepare(
     'INSERT INTO cooperativas (id, nombre) VALUES (?, ?)',
