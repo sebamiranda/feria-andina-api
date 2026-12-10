@@ -23,6 +23,13 @@ paths:
             type: integer
             minimum: 1
             default: 1
+        - name: precioMax
+          in: query
+          required: false
+          description: Devuelve solo los productos con precio menor o igual a este valor.
+          schema:
+            type: number
+            exclusiveMinimum: 0
       responses:
         '200':
           description: Página de productos, hasta 20 elementos.
@@ -36,6 +43,33 @@ paths:
           description: Parámetros inválidos.
         '404':
           description: Cooperativa inexistente.
+    post:
+      summary: Crea un producto
+      security:
+        - AdminToken: []
+      parameters:
+        - name: x-token-admin
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoNuevo'
+      responses:
+        '201':
+          description: Producto creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+        '400':
+          description: Datos inválidos o cooperativa inexistente.
+        '401':
+          description: Falta autorización.
     delete:
       summary: Borra un producto
       security:
@@ -68,6 +102,19 @@ components:
       in: header
       name: x-token-admin
   schemas:
+    ProductoNuevo:
+      type: object
+      required: [cooperativaId, nombre, precio]
+      properties:
+        cooperativaId:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+          minLength: 1
+        precio:
+          type: number
+          exclusiveMinimum: 0
     Producto:
       type: object
       required: [id, cooperativaId, nombre, precio]
