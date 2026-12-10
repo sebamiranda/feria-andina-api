@@ -1,0 +1,18 @@
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mensaje {
+  padding: 1rem;
+  color: #3b2f25;
+}
+
+.error {
+  padding: 1rem;
+  color: #a12626;
+}

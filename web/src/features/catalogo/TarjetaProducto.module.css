@@ -1,0 +1,32 @@
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid #d8cfc0;
+  border-radius: 0.5rem;
+  background-color: #fffdf8;
+}
+
+.nombre {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #3b2f25;
+}
+
+.precio {
+  margin: 0;
+  font-weight: 600;
+  color: #7a4b12;
+}
+
+.stock {
+  margin: 0;
+  color: #3f6b3f;
+}
+
+.sinStock {
+  margin: 0;
+  font-weight: 600;
+  color: #a12626;
+}
