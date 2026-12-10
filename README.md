@@ -47,9 +47,13 @@ La configuración de la API se lee de variables de entorno. Copiá
 - Instrucciones para GitHub Copilot:
   [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
 - Contrato de la API: [`api/docs/openapi.yaml`](api/docs/openapi.yaml).
+- Diseño de la API de pedidos: [`docs/api-pedidos.md`](docs/api-pedidos.md).
 - Historial de cambios: [`CHANGELOG.md`](CHANGELOG.md).
 - Comparativa de herramientas de IA (M1):
   [`docs/comparativa-m1.md`](docs/comparativa-m1.md).
+- Bitácora de diseño de la API de pedidos (M2):
+  [`docs/bitacora-m2.md`](docs/bitacora-m2.md).
+- Biblioteca de prompts para asistentes: [`.agents/skills/`](.agents/skills/).
 
 ## Flujo de trabajo
 
