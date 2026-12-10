@@ -14,6 +14,9 @@ build/
 # Tests
 coverage/
 
+# Bases de datos locales
+*.db
+
 # Logs y temporales
 *.log
 npm-debug.log*

@@ -10,9 +10,17 @@ paths:
     get:
       summary: Lista productos de una cooperativa
       parameters:
-        - name: coop
+        - name: cooperativaId
           in: query
           required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: coop
+          in: query
+          required: false
+          deprecated: true
+          description: Alias de `cooperativaId` que se mantiene por compatibilidad.
           schema:
             type: integer
             minimum: 1
@@ -32,13 +40,13 @@ paths:
             exclusiveMinimum: 0
       responses:
         '200':
-          description: Página de productos, hasta 20 elementos.
+          description: Página de hasta 20 productos con las columnas que usa el front.
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Producto'
+                  $ref: '#/components/schemas/ProductoCatalogo'
         '400':
           description: Parámetros inválidos.
         '404':
@@ -102,6 +110,20 @@ components:
       in: header
       name: x-token-admin
   schemas:
+    ProductoCatalogo:
+      type: object
+      description: Lo que devuelve GET /productos. Solo las columnas que usa el front.
+      required: [id, nombre, precio, stock]
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        precio:
+          type: number
+        stock:
+          type: integer
+          minimum: 0
     ProductoNuevo:
       type: object
       required: [cooperativaId, nombre, precio]
@@ -115,9 +137,13 @@ components:
         precio:
           type: number
           exclusiveMinimum: 0
+        stock:
+          type: integer
+          minimum: 0
+          default: 0
     Producto:
       type: object
-      required: [id, cooperativaId, nombre, precio]
+      required: [id, cooperativaId, nombre, precio, stock]
       properties:
         id:
           type: integer
@@ -127,3 +153,6 @@ components:
           type: string
         precio:
           type: number
+        stock:
+          type: integer
+          minimum: 0

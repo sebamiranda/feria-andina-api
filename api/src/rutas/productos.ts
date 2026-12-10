@@ -15,6 +15,11 @@ function enteroPositivo(valor: unknown): number | null {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
+function enteroNoNegativo(valor: unknown): number | null {
+  const n = Number(valor);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
 function numeroPositivo(valor: unknown): number | null {
   const n = Number(valor);
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -25,11 +30,12 @@ function datosProducto(cuerpo: unknown): Omit<Producto, 'id'> | null {
     return null;
   }
 
-  const { cooperativaId, nombre, precio } = cuerpo as Record<string, unknown>;
+  const { cooperativaId, nombre, precio, stock } = cuerpo as Record<string, unknown>;
   const cooperativa = enteroPositivo(cooperativaId);
   const precioValido = numeroPositivo(precio);
+  const stockValido = stock === undefined ? 0 : enteroNoNegativo(stock);
 
-  if (cooperativa === null || precioValido === null) {
+  if (cooperativa === null || precioValido === null || stockValido === null) {
     return null;
   }
   if (typeof nombre !== 'string' || nombre.trim() === '') {
@@ -39,12 +45,18 @@ function datosProducto(cuerpo: unknown): Omit<Producto, 'id'> | null {
     return null;
   }
 
-  return { cooperativaId: cooperativa, nombre: nombre.trim(), precio: precioValido };
+  return {
+    cooperativaId: cooperativa,
+    nombre: nombre.trim(),
+    precio: precioValido,
+    stock: stockValido,
+  };
 }
 
-// GET /productos?coop=3&pagina=1&precioMax=20000
+// GET /productos?cooperativaId=3&pagina=1&precioMax=20000
+// `coop` se mantiene como alias por compatibilidad con el contrato anterior.
 rutasProductos.get('/productos', (req, res) => {
-  const cooperativaId = enteroPositivo(req.query.coop);
+  const cooperativaId = enteroPositivo(req.query.cooperativaId ?? req.query.coop);
   if (cooperativaId === null) {
     res.status(400).json({ error: 'cooperativaId inválido' });
     return;
@@ -68,10 +80,7 @@ rutasProductos.get('/productos', (req, res) => {
     return;
   }
 
-  const lista = productosDeCooperativa(cooperativaId, pagina).filter(
-    (p) => precioMax === undefined || p.precio <= precioMax,
-  );
-  res.json(lista);
+  res.json(productosDeCooperativa(cooperativaId, pagina, precioMax));
 });
 
 // POST /productos: alta de un producto nuevo (solo administración)
