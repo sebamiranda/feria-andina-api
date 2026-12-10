@@ -1,4 +1,4 @@
-export interface ItemCarrito {
+﻿export interface ItemCarrito {
   precio: number;
   cantidad: number;
   descuento?: number;
@@ -7,16 +7,22 @@ export interface ItemCarrito {
 const FACTOR_REDONDEO = 100;
 
 export function calcularTotal(items: ItemCarrito[]): number {
-  const total = items.reduce((acumulado, item) => {
+  for (const item of items) {
     if (item.cantidad < 0) {
       throw new Error('Cantidad inválida');
     }
 
     const descuento = item.descuento ?? 0;
-    const subtotal = item.precio * item.cantidad * (1 - descuento);
+    if (descuento < 0 || descuento > 1) {
+      throw new Error('Descuento inválido');
+    }
+  }
 
-    return acumulado + subtotal;
+  const total = items.reduce((acumulado, item) => {
+    const descuento = item.descuento ?? 0;
+    return acumulado + item.precio * item.cantidad * (1 - descuento);
   }, 0);
 
+  // Number.EPSILON evita perder un centavo en empates como 1.035.
   return Math.round((total + Number.EPSILON) * FACTOR_REDONDEO) / FACTOR_REDONDEO;
 }

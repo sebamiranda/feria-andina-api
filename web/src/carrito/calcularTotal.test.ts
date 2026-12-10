@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { calcularTotal } from './calcularTotal.js';
 
 describe('calcularTotal', () => {
@@ -12,9 +12,29 @@ describe('calcularTotal', () => {
     expect(total).toBe(339.98);
   });
 
+  it('no pierde un centavo en empates de redondeo', () => {
+    const total = calcularTotal([{ precio: 1.15, cantidad: 1, descuento: 0.1 }]);
+
+    expect(total).toBe(1.04);
+  });
+
+  it('acepta los límites del descuento: 0 y 1', () => {
+    expect(calcularTotal([{ precio: 100, cantidad: 1, descuento: 0 }])).toBe(100);
+    expect(calcularTotal([{ precio: 100, cantidad: 1, descuento: 1 }])).toBe(0);
+  });
+
   it('lanza un error si alguna cantidad es negativa', () => {
     expect(() => calcularTotal([{ precio: 100, cantidad: -1 }])).toThrow(
       'Cantidad inválida',
     );
+  });
+
+  it('lanza un error si el descuento está fuera de [0, 1]', () => {
+    expect(() =>
+      calcularTotal([{ precio: 100, cantidad: 1, descuento: 1.5 }]),
+    ).toThrow('Descuento inválido');
+    expect(() =>
+      calcularTotal([{ precio: 100, cantidad: 1, descuento: -0.2 }]),
+    ).toThrow('Descuento inválido');
   });
 });
