@@ -23,3 +23,17 @@ export function textoNoVacio(valor: unknown): string | null {
   const texto = valor.trim();
   return texto === '' ? null : texto;
 }
+
+// Variantes estrictas para bodies JSON: no aceptan "2", true ni [2].
+// Los query params sí necesitan coerción porque llegan como string.
+export function enteroPositivoEstricto(valor: unknown): number | null {
+  return typeof valor === 'number' && Number.isInteger(valor) && valor > 0 ? valor : null;
+}
+
+export function enteroNoNegativoEstricto(valor: unknown): number | null {
+  return typeof valor === 'number' && Number.isInteger(valor) && valor >= 0 ? valor : null;
+}
+
+export function numeroPositivoEstricto(valor: unknown): number | null {
+  return typeof valor === 'number' && Number.isFinite(valor) && valor > 0 ? valor : null;
+}

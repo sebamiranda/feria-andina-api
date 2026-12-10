@@ -1,4 +1,4 @@
-import { enteroPositivo, textoNoVacio } from './comun.js';
+import { enteroPositivoEstricto, textoNoVacio } from './comun.js';
 
 export interface Comprador {
   nombre: string;
@@ -74,7 +74,7 @@ export function validarPedido(cuerpo: unknown): ResultadoValidacion<PedidoEntrad
     return error('El cuerpo del pedido es inválido');
   }
 
-  const cooperativaId = enteroPositivo(cuerpo.cooperativaId);
+  const cooperativaId = enteroPositivoEstricto(cuerpo.cooperativaId);
   if (cooperativaId === null) {
     return error('cooperativaId inválido');
   }
@@ -100,12 +100,12 @@ export function validarPedido(cuerpo: unknown): ResultadoValidacion<PedidoEntrad
       return error('items contiene un elemento inválido');
     }
 
-    const productoId = enteroPositivo(item.productoId);
+    const productoId = enteroPositivoEstricto(item.productoId);
     if (productoId === null) {
       return error('items[].productoId inválido');
     }
 
-    const cantidad = enteroPositivo(item.cantidad);
+    const cantidad = enteroPositivoEstricto(item.cantidad);
     if (cantidad === null || cantidad > MAX_CANTIDAD) {
       return error(`items[].cantidad debe ser un entero entre 1 y ${MAX_CANTIDAD}`);
     }

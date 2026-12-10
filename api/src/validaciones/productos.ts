@@ -1,4 +1,8 @@
-import { enteroNoNegativo, enteroPositivo, numeroPositivo } from './comun.js';
+import {
+  enteroNoNegativoEstricto,
+  enteroPositivoEstricto,
+  numeroPositivoEstricto,
+} from './comun.js';
 import type { Producto } from '../datos/productos.js';
 
 export type ProductoNuevo = Omit<Producto, 'id'>;
@@ -13,9 +17,9 @@ export function validarProductoNuevo(cuerpo: unknown): ProductoNuevo | null {
   }
 
   const { cooperativaId, nombre, precio, stock } = cuerpo as Record<string, unknown>;
-  const cooperativa = enteroPositivo(cooperativaId);
-  const precioValido = numeroPositivo(precio);
-  const stockValido = stock === undefined ? 0 : enteroNoNegativo(stock);
+  const cooperativa = enteroPositivoEstricto(cooperativaId);
+  const precioValido = numeroPositivoEstricto(precio);
+  const stockValido = stock === undefined ? 0 : enteroNoNegativoEstricto(stock);
 
   if (cooperativa === null || precioValido === null || stockValido === null) {
     return null;

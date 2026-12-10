@@ -55,7 +55,7 @@ describe('GET /productos', () => {
     expect(texto.body).toHaveProperty('error');
   });
 
-  it('no interpreta SQL inyectado en cooperativaId', async () => {
+  it('rechaza un cooperativaId no numérico antes de consultar', async () => {
     const res = await request(app).get('/productos?cooperativaId=1 OR 1=1');
     expect(res.status).toBe(400);
   });
@@ -168,6 +168,21 @@ describe('DELETE /productos/:id', () => {
     expect(res.status).toBe(401);
     const lista = await request(app).get('/productos?cooperativaId=1');
     expect(lista.body).toHaveLength(2);
+  });
+
+  it('id inválido: 400', async () => {
+    const res = await request(app)
+      .delete('/productos/abc')
+      .set('x-token-admin', 'token-de-prueba');
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('producto inexistente: 404', async () => {
+    const res = await request(app)
+      .delete('/productos/999')
+      .set('x-token-admin', 'token-de-prueba');
+    expect(res.status).toBe(404);
   });
 
   it('si falta TOKEN_ADMIN falla cerrado: 401', async () => {

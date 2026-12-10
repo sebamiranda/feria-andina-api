@@ -31,6 +31,9 @@ describe('validarProductoNuevo', () => {
     ['stock negativo', { ...base, stock: -1 }],
     ['stock decimal', { ...base, stock: 1.5 }],
     ['cooperativa inválida', { ...base, cooperativaId: 0 }],
+    ['cooperativa como booleano', { ...base, cooperativaId: true }],
+    ['precio como string', { ...base, precio: '6000' }],
+    ['stock como string', { ...base, stock: '7' }],
   ])('rechaza %s', (_caso, cuerpo) => {
     expect(validarProductoNuevo(cuerpo)).toBeNull();
   });

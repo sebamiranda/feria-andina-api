@@ -24,4 +24,26 @@ describe('endurecimiento de la API', () => {
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: 'JSON inválido' });
   });
+
+  it('rechaza un token incorrecto del mismo largo', async () => {
+    process.env.TOKEN_ADMIN = 'token-de-prueba';
+
+    const res = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'token-de-pruebx')
+      .send({ cooperativaId: 2, nombre: 'Prueba', precio: 100 });
+
+    expect(res.status).toBe(401);
+  });
+
+  it('rechaza un token incorrecto de otro largo', async () => {
+    process.env.TOKEN_ADMIN = 'token-de-prueba';
+
+    const res = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'otro')
+      .send({ cooperativaId: 2, nombre: 'Prueba', precio: 100 });
+
+    expect(res.status).toBe(401);
+  });
 });
