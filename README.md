@@ -53,6 +53,7 @@ La configuración de la API se lee de variables de entorno. Copiá
   [`docs/comparativa-m1.md`](docs/comparativa-m1.md).
 - Bitácora de diseño de la API de pedidos (M2):
   [`docs/bitacora-m2.md`](docs/bitacora-m2.md).
+- Bitácora del catálogo (M3): [`docs/bitacora-m3.md`](docs/bitacora-m3.md).
 - Biblioteca de prompts para asistentes: [`.agents/skills/`](.agents/skills/).
 
 ## Flujo de trabajo

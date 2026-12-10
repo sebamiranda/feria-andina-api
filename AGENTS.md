@@ -76,6 +76,22 @@ npm run check     # lint + tests
   código real.
 - El CI (`.github/workflows/ci.yml`) debe quedar en verde antes de mergear.
 
+## Reglas del frontend
+
+- React + Redux Toolkit. El estado global vive en slices; los componentes
+  consumen con `useAppSelector` y `useAppDispatch` de `web/src/hooks.ts`, no
+  importan los hooks de `react-redux` directo.
+- Los pedidos a la API van en un `createAsyncThunk`. El componente no llama a
+  `fetch`.
+- Cada slice maneja tres estados explícitos: cargando, éxito y error.
+- Estilos con CSS Modules (`*.module.css`). Nada de estilos inline ni de CSS
+  global para un componente.
+- Componentes accesibles: título por rol (`heading`), contenedor con nombre
+  (`article` + `aria-labelledby`). Los tests buscan por rol o por texto, no por
+  `data-testid` salvo que no haya otra forma.
+- Keys estables en las listas: `key={producto.id}`, nunca el índice.
+- Sin `any` en props, estado ni payloads.
+
 ## Reglas de la API
 
 - Validar los parámetros en la ruta, antes de llamar a los datos: si son
@@ -85,7 +101,9 @@ npm run check     # lint + tests
   devolver `stack` ni `error.message`.
 - Las rutas que modifican datos (`POST`, `PUT`, `DELETE`) exigen el middleware
   `soloAdmin`.
-- Las consultas a la base, siempre parametrizadas.
+- Las consultas a la base, siempre parametrizadas: nunca se interpola entrada en
+  el SQL.
+- Nada de `SELECT *`: se traen solo las columnas que consume el cliente.
 
 ## Lo que la IA NO debe hacer
 
