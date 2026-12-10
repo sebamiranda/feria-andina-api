@@ -1,20 +1,104 @@
-# AGENTS.md · Feria Andina API
+# AGENTS.md · Feria Andina
 
-## Stack
-- Node + Express + TypeScript en modo estricto.
-- Tests con Vitest + Supertest. Se corren con `npm test`.
+Este archivo es la fuente de verdad para cualquier persona o asistente de IA que
+trabaje en el repositorio. Si algo en otra guía contradice este archivo, vale
+este.
 
-## Reglas
-- TypeScript estricto: no usar `any`.
+## Qué es el proyecto
+
+Feria Andina es un marketplace de cooperativas de la Quebrada y la Puna.
+El repositorio es un monorepo con dos paquetes independientes:
+
+| Carpeta | Qué contiene | Stack |
+|---|---|---|
+| `api/` | Backend HTTP, reglas de negocio y datos | Node + Express + TypeScript |
+| `web/` | Interfaz de usuario | Vite + TypeScript |
+
+Cada carpeta tiene su propio `package.json`. No hay workspaces en la raíz: los
+comandos se ejecutan dentro de `api/` o de `web/`.
+
+## Estructura
+
+```
+.
+├── api/
+│   ├── src/            # app, rutas, middlewares, datos
+│   ├── tests/          # tests de la API
+│   ├── docs/openapi.yaml
+│   └── package.json
+├── web/
+│   ├── src/            # código del frontend
+│   │   └── carrito/    # lógica del carrito
+│   ├── vite.config.ts
+│   └── package.json
+├── docs/               # documentación del repositorio
+└── .github/            # CI y plantillas
+```
+
+## Comandos
+
+Ninguno de estos comandos se corre desde la raíz.
+
+```bash
+# API
+cd api
+npm ci            # instala dependencias
+npm run dev       # servidor en modo watch
+npm test          # tests con Vitest
+npm run lint      # chequeo de tipos
+npm run build     # compila TypeScript
+npm run check     # lint + tests
+
+# Web
+cd web
+npm ci
+npm run dev       # servidor de Vite
+npm test          # tests con Vitest
+npm run lint      # chequeo de tipos
+npm run build     # build de producción
+npm run check     # lint + tests
+```
+
+## Convenciones
+
+- TypeScript estricto en ambos paquetes. **No usar `any`.**
 - Nombres de variables, funciones y rutas en español.
-- Validar los parámetros en la ruta, antes de llamar a los datos: si son inválidos, `400`.
+- Ruta de cada cambio: rama propia desde `main`, commits con
+  [Conventional Commits](https://www.conventionalcommits.org/) y PR con la
+  plantilla del repo (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+- Todo cambio de comportamiento va con tests.
+- Tests con Vitest:
+  - `api/`: los tests viven en `api/tests/` y prueban la regla de negocio, no
+    solo que la respuesta sea `200`.
+  - `web/`: los tests viven junto al módulo, con extensión `*.test.ts`
+    (por ejemplo `web/src/carrito/calcularTotal.test.ts`).
+- Mantener `README.md`, `CHANGELOG.md` y `docs/openapi.yaml` alineados con el
+  código real.
+- El CI (`.github/workflows/ci.yml`) debe quedar en verde antes de mergear.
+
+## Reglas de la API
+
+- Validar los parámetros en la ruta, antes de llamar a los datos: si son
+  inválidos, `400`.
 - Lista vacía = `200` con `[]`. Recurso inexistente = `404`.
-- Errores `500`: mensaje genérico al cliente; el detalle va al log. Nunca devolver `stack` ni `error.message`.
-- Las rutas que modifican datos (`POST`, `PUT`, `DELETE`) exigen el middleware `soloAdmin`.
-- Nada de secretos en el código: se leen de variables de entorno (`process.env`).
+- Errores `500`: mensaje genérico al cliente; el detalle va al log. Nunca
+  devolver `stack` ni `error.message`.
+- Las rutas que modifican datos (`POST`, `PUT`, `DELETE`) exigen el middleware
+  `soloAdmin`.
 - Las consultas a la base, siempre parametrizadas.
-- No sumar dependencias nuevas sin acordarlo con el equipo.
-- Todo cambio va con sus tests, y los tests prueban la regla de negocio, no solo que «responde 200».
-- Mantener README, OpenAPI y CHANGELOG alineados con el código real.
-- Usar Conventional Commits y describir en cada PR qué cambia, por qué, cómo probarlo y sus riesgos.
-- El CI debe ejecutar lint, tests y build antes de aceptar un cambio.
+
+## Lo que la IA NO debe hacer
+
+- **No** commitear `.env`, `.env.*`, tokens, claves ni `node_modules/`.
+- **No** escribir secretos en el código: se leen de `process.env`.
+- **No** agregar dependencias nuevas sin acordarlo con el equipo.
+- **No** usar `any`, `@ts-ignore` ni `@ts-expect-error` para callar errores de
+  tipos. Si el tipo no cierra, se arregla el tipo.
+- **No** borrar, saltear ni debilitar tests para que el CI pase.
+- **No** cambiar la firma pública de una función sin actualizar sus tests y sus
+  consumidores.
+- **No** inventar endpoints, campos ni respuestas que no estén en
+  `api/docs/openapi.yaml`.
+- **No** tocar archivos fuera del alcance del pedido.
+- **No** mergear directo a `main`: siempre rama + PR.
+- **No** reescribir la historia de `main` (`git push --force` sobre `main`).

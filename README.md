@@ -1,59 +1,59 @@
-# Feria Andina API · código base de la clase 4
+# Feria Andina
 
-API de Feria Andina, el marketplace de cooperativas de la Quebrada y la Puna. Es un repo de git con dos ramas:
+Marketplace de cooperativas de la Quebrada y la Puna. Monorepo con dos paquetes
+independientes:
 
-| Rama | Qué tiene |
-|---|---|
-| `main` | La API con validaciones, control de acceso, tests y el pipeline de CI (`.github/workflows/ci.yml`). |
-| `feat/filtro-precio` | Un cambio generado con IA que **todavía no entró a `main`**: es el PR que vas a revisar en la Parte A. La descripción del PR está en `docs/PR-filtro-precio.md`. |
+| Carpeta | Qué contiene | Stack |
+|---|---|---|
+| [`api/`](api/) | Backend HTTP, reglas de negocio y datos | Node + Express + TypeScript |
+| [`web/`](web/) | Interfaz de usuario | Vite + TypeScript |
 
-## Antes de empezar
+Cada carpeta tiene su propio `package.json`; no hay workspaces en la raíz.
 
-Necesitás Node 20.19 o más nuevo y git.
+## Requisitos
+
+- Node 20.19 o más nuevo.
+- git.
+
+## Cómo correrlo
 
 ```bash
-npm install
-npm test            # corre los tests
-npm run lint        # revisa los tipos (TypeScript estricto)
-npm run build       # compila TypeScript
-npm run check       # lint y tests
-npm run audit       # revisa vulnerabilidades de dependencias
+# API
+cd api
+npm ci
+npm run dev       # servidor en modo watch
+npm test
+npm run lint
+npm run build
+npm run check     # lint + tests
+
+# Web
+cd web
+npm ci
+npm run dev       # servidor de Vite
+npm test
+npm run lint
+npm run build
+npm run check
 ```
 
-La regla mayorista de la demo está en `src/descuentos.ts` y su límite está
-protegido por `tests/descuentos.test.ts`.
+La configuración de la API se lee de variables de entorno. Copiá
+`api/.env.example` a `api/.env` y completá los valores locales. El archivo
+`.env` nunca se commitea.
 
-La documentación de la API está en `docs/openapi.yaml`. El contrato del código
-base usa `coop` como parámetro de cooperativa.
+## Documentación
 
-Los cambios deben usar Conventional Commits y completar la plantilla de PR con
-qué cambia, por qué, cómo probarlo y riesgos. El historial se resume en
-`CHANGELOG.md`.
+- Convenciones y reglas para personas y asistentes de IA: [`AGENTS.md`](AGENTS.md).
+- Instrucciones para GitHub Copilot:
+  [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
+- Contrato de la API: [`api/docs/openapi.yaml`](api/docs/openapi.yaml).
+- Historial de cambios: [`CHANGELOG.md`](CHANGELOG.md).
+- Comparativa de herramientas de IA (M1):
+  [`docs/comparativa-m1.md`](docs/comparativa-m1.md).
 
-## Parte A · Code review con IA (sin GitHub)
+## Flujo de trabajo
 
-1. Pasate a la rama del PR: `git checkout feat/filtro-precio`
-2. Mirá qué cambió respecto de `main`: `git diff main...feat/filtro-precio`
-3. Leé la descripción del PR en `docs/PR-filtro-precio.md`.
-4. Pedile a tu asistente de IA un code review de ese diff, con el contexto del `AGENTS.md`.
-5. Dale un veredicto a cada comentario de la IA: 🟢 correcto, 🟡 discutible o 🔴 incorrecto, con el motivo.
-6. Revisá vos la seguridad: control de acceso, secretos y errores expuestos. Sumá al menos una observación que la IA no hizo.
-7. Anotá todo en la planilla de la clase.
-
-## Parte B · Probá el pipeline (en tu GitHub)
-
-Si ya tenés tu repo del Módulo 5 con el pipeline andando, usá ese. Si no, subí este:
-
-1. En GitHub, creá un repo nuevo, **público** y vacío (sin README), por ejemplo `feria-andina-api`.
-2. En esta carpeta, en la rama `main`:
-   ```bash
-   git checkout main
-   git remote add origin https://github.com/TU-USUARIO/feria-andina-api.git
-   git push -u origin main
-   ```
-3. En la pestaña **Actions** vas a ver correr el workflow **CI** (`.github/workflows/ci.yml`, el mismo del manual del M5) en verde.
-4. Protegé `main`: **Settings → Branches → Add branch ruleset** (o «Add rule») → rama `main` → marcá **Require a pull request before merging** y **Require status checks to pass** → elegí el check **test**. En cuentas gratuitas, esto funciona en repos públicos.
-5. Creá una rama, rompé a propósito una regla que tenga test (un código HTTP, el control de acceso…), abrí el PR y mirá el check:
-   - Si **falla**: verificá que GitHub no te deje hacer merge.
-   - Si **pasa**: encontraste un hueco en los tests. Escribí el test que falta.
-6. Corregí y dejá el check en verde.
+Un cambio por rama, desde `main`, con Conventional Commits y un PR que describa
+qué cambia, por qué, cómo probarlo y sus riesgos. El CI
+(`.github/workflows/ci.yml`) corre `api` y `web` por separado; tiene que quedar
+en verde para mergear.

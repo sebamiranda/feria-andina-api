@@ -1,3 +1,25 @@
+# Dependencias
 node_modules/
+
+# Build
 dist/
+build/
+*.tsbuildinfo
+
+# Variables de entorno y secretos
 .env
+.env.*
+!.env.example
+
+# Tests
+coverage/
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.vite/
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+.idea/

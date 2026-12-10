@@ -1,0 +1,19 @@
+{
+  "name": "feria-andina-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend de Feria Andina: marketplace de cooperativas de la Quebrada y la Puna.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "lint": "node node_modules/typescript/bin/tsc --noEmit",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "build": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/vite/bin/vite.js build",
+    "check": "npm run lint && npm test"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
