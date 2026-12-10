@@ -104,6 +104,13 @@ npm run check     # lint + tests
 - Las consultas a la base, siempre parametrizadas: nunca se interpola entrada en
   el SQL.
 - Nada de `SELECT *`: se traen solo las columnas que consume el cliente.
+- Los bodies JSON se validan con tipos estrictos: un número no se acepta como
+  string, booleano ni array.
+- El servidor no confía en totales, precios ni nombres enviados por el cliente:
+  los calcula o los lee de la base.
+- JSON malformado responde `400`, no `500`.
+- Antes de mergear, correr `npm run coverage` en `api/` y revisar las ramas que
+  quedaron sin cubrir.
 
 ## Lo que la IA NO debe hacer
 

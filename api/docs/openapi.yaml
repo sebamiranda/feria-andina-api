@@ -103,6 +103,34 @@ paths:
           description: Falta autorización.
         '404':
           description: Producto inexistente.
+  /pedidos:
+    post:
+      summary: Crea un pedido
+      description: |
+        Checkout público. El servidor valida la cooperativa, la pertenencia de
+        los productos y el stock. Cualquier `total`, `precioUnitario`,
+        `subtotal` o `nombre` enviado en el body se ignora: el precio y el
+        total salen de la base.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoNuevo'
+      responses:
+        '201':
+          description: Pedido creado con el total calculado en el servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '400':
+          description: >-
+            Body inválido, producto de otra cooperativa o producto repetido.
+        '404':
+          description: Cooperativa o producto inexistente.
+        '409':
+          description: Sin stock suficiente.
 components:
   securitySchemes:
     AdminToken:
@@ -134,6 +162,7 @@ components:
         nombre:
           type: string
           minLength: 1
+          maxLength: 120
         precio:
           type: number
           exclusiveMinimum: 0
@@ -156,3 +185,84 @@ components:
         stock:
           type: integer
           minimum: 0
+    PedidoNuevo:
+      type: object
+      required: [cooperativaId, comprador, items]
+      additionalProperties: false
+      properties:
+        cooperativaId:
+          type: integer
+          minimum: 1
+        comprador:
+          $ref: '#/components/schemas/Comprador'
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [productoId, cantidad]
+            additionalProperties: false
+            properties:
+              productoId:
+                type: integer
+                minimum: 1
+              cantidad:
+                type: integer
+                minimum: 1
+                maximum: 99
+    Comprador:
+      type: object
+      required: [nombre, email]
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 80
+        email:
+          type: string
+          format: email
+        telefono:
+          type: string
+          pattern: '^\d{6,20}$'
+    PedidoItem:
+      type: object
+      required: [productoId, nombre, precioUnitario, cantidad, subtotal]
+      properties:
+        productoId:
+          type: integer
+        nombre:
+          type: string
+        precioUnitario:
+          type: number
+        cantidad:
+          type: integer
+          minimum: 1
+          maximum: 99
+        subtotal:
+          type: number
+    Pedido:
+      type: object
+      required: [id, cooperativaId, comprador, items, total, estado, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: integer
+        cooperativaId:
+          type: integer
+        comprador:
+          $ref: '#/components/schemas/Comprador'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PedidoItem'
+        total:
+          type: number
+        estado:
+          type: string
+          enum: [pendiente, confirmado, en_preparacion, enviado, entregado, cancelado]
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
