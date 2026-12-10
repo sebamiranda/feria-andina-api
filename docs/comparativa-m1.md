@@ -48,12 +48,15 @@ calcularTotal([{ precio: 1.15, cantidad: 1, descuento: 0.1 }])
 ```
 
 `1.035` se representa en binario un pelo por debajo de `1.035`, `Math.round`
-redondea hacia abajo y se pierde un centavo. No lo corregí en la rama para no
-alterar la evidencia de la corrida; el arreglo es el que ya trae A
-(`Number.EPSILON`) o un redondeo decimal explícito.
+redondea hacia abajo y se pierde un centavo. Lo corregí en un commit aparte
+(`ea7423f`) sobre la misma rama, sin reescribir el commit original de la IA: ese
+commit (`7ec32c5`) queda como evidencia de lo que devolvió el modelo. El arreglo
+usa `Number.EPSILON`, la misma idea que ya traía A, y suma la validación de
+`descuento` que faltaba en las dos.
 
-Ninguna de las dos versiones se mergeó a `main`. Las ramas quedan como evidencia
-de lo que devolvió cada modelo, sin retoques.
+El código final de `main` es la versión de B corregida: validación previa al
+cálculo, `Number.EPSILON` y validación de `descuento` en `[0, 1]`. Las dos ramas
+se mergearon y sus commits originales se conservan.
 
 ## Un caso borde que el prompt no contemplaba
 
@@ -70,7 +73,7 @@ aumenta el precio. Las dos confían en que quien llama respeta el contrato. Para
 un carrito real eso no alcanza: el descuento puede venir de una promo cargada a
 mano.
 
-El test que faltaría, para cualquiera de las dos ramas:
+El test que agregué al corregir, hoy en `main`:
 
 ```ts
 it('rechaza un descuento fuera de [0, 1]', () => {
@@ -81,7 +84,8 @@ it('rechaza un descuento fuera de [0, 1]', () => {
 ```
 
 El segundo borde que apareció es el de los empates de redondeo (`x.xx5`), que es
-justamente donde B falla y A acierta. El prompt tampoco lo pedía.
+justamente donde B fallaba y A acertaba. El prompt tampoco lo pedía. Hoy está
+cubierto por un test (`1.15 × 1 × 0.9 → 1.04`) y la suite de `main` pasa 6 de 6.
 
 ## Para qué tarea usaría cada herramienta
 
