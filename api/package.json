@@ -5,12 +5,13 @@
   "description": "API de Feria Andina: marketplace de cooperativas de la Quebrada y la Puna (código base de la clase 4).",
   "type": "module",
   "scripts": {
-    "dev": "node node_modules/tsx/dist/cli.mjs watch src/servidor.ts",
+    "dev": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs watch src/servidor.ts",
     "lint": "node node_modules/typescript/bin/tsc --noEmit",
     "test": "node node_modules/vitest/vitest.mjs run",
     "coverage": "node node_modules/vitest/vitest.mjs run --coverage",
     "build": "node node_modules/typescript/bin/tsc --project tsconfig.build.json",
     "check": "npm run lint && npm test",
+    "db:reset": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs src/scripts/reiniciar-db.ts",
     "audit": "npm audit --audit-level=high"
   },
   "dependencies": {
