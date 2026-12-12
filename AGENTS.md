@@ -24,14 +24,13 @@ comandos se ejecutan dentro de `api/` o de `web/`.
 ├── api/
 │   ├── src/            # app, rutas, middlewares, datos
 │   ├── tests/          # tests de la API
-│   ├── docs/openapi.yaml
 │   └── package.json
 ├── web/
 │   ├── src/            # código del frontend
 │   │   └── carrito/    # lógica del carrito
 │   ├── vite.config.ts
 │   └── package.json
-├── docs/               # documentación del repositorio
+├── docs/               # contrato OpenAPI, bitácoras y documentación
 └── .github/            # CI y plantillas
 ```
 
@@ -123,7 +122,7 @@ npm run check     # lint + tests
 - **No** cambiar la firma pública de una función sin actualizar sus tests y sus
   consumidores.
 - **No** inventar endpoints, campos ni respuestas que no estén en
-  `api/docs/openapi.yaml`.
+  `docs/openapi.yaml`.
 - **No** tocar archivos fuera del alcance del pedido.
 - **No** mergear directo a `main`: siempre rama + PR.
 - **No** reescribir la historia de `main` (`git push --force` sobre `main`).

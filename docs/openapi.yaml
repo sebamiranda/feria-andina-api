@@ -1,18 +1,31 @@
 openapi: 3.1.0
 info:
   title: Feria Andina API
-  version: 1.0.0
-  description: API de productos de las cooperativas.
+  version: 1.1.0
+  description: API de productos y pedidos de las cooperativas.
 servers:
   - url: http://localhost:3000
+tags:
+  - name: Productos
+    description: Catálogo de productos de las cooperativas.
+  - name: Pedidos
+    description: Checkout y consulta de pedidos.
 paths:
   /productos:
     get:
+      tags: [Productos]
+      operationId: listarProductos
+      security: []
       summary: Lista productos de una cooperativa
+      description: |
+        Devuelve hasta 20 productos por página. Se debe enviar
+        `cooperativaId` o su alias `coop`; si no llega ninguno, responde 400.
+        Si llegan los dos, gana `cooperativaId`.
       parameters:
         - name: cooperativaId
           in: query
-          required: true
+          required: false
+          description: Requerido si no se envía `coop`.
           schema:
             type: integer
             minimum: 1
@@ -48,19 +61,17 @@ paths:
                 items:
                   $ref: '#/components/schemas/ProductoCatalogo'
         '400':
-          description: Parámetros inválidos.
+          $ref: '#/components/responses/Error400'
         '404':
-          description: Cooperativa inexistente.
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     post:
+      tags: [Productos]
+      operationId: crearProducto
       summary: Crea un producto
       security:
         - AdminToken: []
-      parameters:
-        - name: x-token-admin
-          in: header
-          required: true
-          schema:
-            type: string
       requestBody:
         required: true
         content:
@@ -76,9 +87,18 @@ paths:
                 $ref: '#/components/schemas/Producto'
         '400':
           description: Datos inválidos o cooperativa inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
-          description: Falta autorización.
+          $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /productos/{id}:
     delete:
+      tags: [Productos]
+      operationId: borrarProducto
       summary: Borra un producto
       security:
         - AdminToken: []
@@ -89,22 +109,30 @@ paths:
           schema:
             type: integer
             minimum: 1
-        - name: x-token-admin
-          in: header
-          required: true
-          schema:
-            type: string
       responses:
         '204':
           description: Producto borrado.
         '400':
           description: Id inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
-          description: Falta autorización.
+          $ref: '#/components/responses/Error401'
         '404':
           description: Producto inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/Error500'
   /pedidos:
     post:
+      tags: [Pedidos]
+      operationId: crearPedido
+      security: []
       summary: Crea un pedido
       description: |
         Checkout público. El servidor valida la cooperativa, la pertenencia de
@@ -127,17 +155,62 @@ paths:
         '400':
           description: >-
             Body inválido, producto de otra cooperativa o producto repetido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '404':
           description: Cooperativa o producto inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '409':
           description: Sin stock suficiente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/Error500'
 components:
   securitySchemes:
     AdminToken:
       type: apiKey
       in: header
       name: x-token-admin
+  responses:
+    Error400:
+      description: Parámetros inválidos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: Falta el token o no coincide.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: Recurso inexistente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error500:
+      description: Error no previsto. El detalle queda en el log del servidor.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
   schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
     ProductoCatalogo:
       type: object
       description: Lo que devuelve GET /productos. Solo las columnas que usa el front.
@@ -163,6 +236,8 @@ components:
           type: string
           minLength: 1
           maxLength: 120
+          pattern: '\S'
+          description: Se normaliza con trim(); los límites se aplican al valor normalizado.
         precio:
           type: number
           exclusiveMinimum: 0
@@ -188,7 +263,10 @@ components:
     PedidoNuevo:
       type: object
       required: [cooperativaId, comprador, items]
-      additionalProperties: false
+      description: |
+        Solo se leen `cooperativaId`, `comprador` e `items`. Los campos extra
+        (`total`, `precioUnitario`, `subtotal`, `nombre`) se ignoran: el
+        servidor toma precio y nombre de la base.
       properties:
         cooperativaId:
           type: integer
@@ -200,17 +278,19 @@ components:
           minItems: 1
           maxItems: 50
           items:
-            type: object
-            required: [productoId, cantidad]
-            additionalProperties: false
-            properties:
-              productoId:
-                type: integer
-                minimum: 1
-              cantidad:
-                type: integer
-                minimum: 1
-                maximum: 99
+            $ref: '#/components/schemas/PedidoItemNuevo'
+    PedidoItemNuevo:
+      type: object
+      required: [productoId, cantidad]
+      description: Solo se leen `productoId` y `cantidad`; el resto se ignora.
+      properties:
+        productoId:
+          type: integer
+          minimum: 1
+        cantidad:
+          type: integer
+          minimum: 1
+          maximum: 99
     Comprador:
       type: object
       required: [nombre, email]
@@ -219,12 +299,15 @@ components:
           type: string
           minLength: 2
           maxLength: 80
+          description: Se normaliza con trim() antes de medir.
         email:
           type: string
-          format: email
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          description: Debe tener un punto en el dominio.
         telefono:
           type: string
           pattern: '^\d{6,20}$'
+          description: Se normaliza con trim() antes de validar.
     PedidoItem:
       type: object
       required: [productoId, nombre, precioUnitario, cantidad, subtotal]

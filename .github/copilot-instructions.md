@@ -45,6 +45,6 @@ Se ejecutan dentro de cada carpeta, nunca en la raíz.
 - No agregues dependencias sin que el equipo lo acuerde.
 - No borres ni debilites tests para que el CI pase.
 - No cambies la firma pública de una función sin actualizar tests y consumidores.
-- No inventes endpoints ni campos fuera de `api/docs/openapi.yaml`.
+- No inventes endpoints ni campos fuera de `docs/openapi.yaml`.
 - No modifiques archivos fuera del alcance del pedido.
 - No mergees directo a `main` ni reescribas su historia.

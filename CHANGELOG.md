@@ -2,7 +2,46 @@
 
 Todos los cambios relevantes de Feria Andina se registran en este archivo.
 
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
+el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
+
 ## [Unreleased]
+
+## [1.1.0] - 2026-12-11
+
+### Added
+
+- Script `db:reset` en `api/` para reiniciar la base SQLite persistente indicada
+  por `DB_PATH`.
+- Comando de IA `/describir-pr` (`.opencode/commands/describir-pr.md`) para
+  redactar la descripción de un PR desde el diff contra `main`.
+- Verificación del README en una clonación limpia, con los fallos y las
+  correcciones documentados en `docs/bitacora-m5.md`.
+
+### Changed
+
+- El contrato OpenAPI se movió de `api/docs/openapi.yaml` a `docs/openapi.yaml`.
+- El README declara Node 22.13+ (el mínimo real por `node:sqlite`), usa
+  `npm ci`, documenta las cinco variables de entorno y la auth de productos.
+- `npm run dev` carga `api/.env` con `--env-file-if-exists`.
+- El CI fija `actions/checkout` y `actions/setup-node` por SHA, y suma
+  concurrencia y timeout.
+
+### Fixed
+
+- `DELETE /productos/{id}` está declarado en su propio path; el contrato vuelve
+  a ser válido.
+- El OpenAPI ya no declara `additionalProperties: false` donde el servidor
+  ignora los campos extra (`total`, `precioUnitario`, `subtotal`, `nombre`).
+- Las operaciones públicas declaran `security: []` y las protegidas usan el
+  esquema `AdminToken`.
+
+### Security
+
+- El CI corre con `permissions: contents: read`.
+- Las acciones quedan fijadas por commit para que un tag no se mueva.
+
+## [1.0.0] - 2026-12-10
 
 ### Added
 
@@ -37,3 +76,7 @@ Todos los cambios relevantes de Feria Andina se registran en este archivo.
   (mass assignment / control de acceso).
 - El JSON malformado responde `400` en vez de `500`.
 - La app no expone `x-powered-by`.
+
+[Unreleased]: https://github.com/sebamiranda/feria-andina-api/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/sebamiranda/feria-andina-api/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/sebamiranda/feria-andina-api/releases/tag/v1.0.0
