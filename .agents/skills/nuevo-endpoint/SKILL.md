@@ -9,15 +9,15 @@ description: Crea un endpoint nuevo en la API de Feria Andina siguiendo el contr
 TypeScript estricto y las reglas del repo.
 
 **Objetivo:** agregar un endpoint que cumpla el contrato documentado en
-`api/docs/openapi.yaml` y se integre con el estilo de `api/src/`, con tests que
+`docs/openapi.yaml` y se integre con el estilo de `api/src/`, con tests que
 prueben la regla de negocio.
 
 **Contexto:**
-- Leé `AGENTS.md` (raíz) y `api/docs/openapi.yaml` antes de escribir código.
+- Leé `AGENTS.md` (raíz) y `docs/openapi.yaml` antes de escribir código.
 - Estructura actual: `api/src/rutas/`, `api/src/datos/`, `api/src/middlewares/`.
   Si el endpoint lo justifica, agregá `controladores/`, `servicios/` y
   `validaciones/` sin mover lo que ya existe.
-- Los datos son en memoria (`api/src/datos/`); reemplazan a PostgreSQL.
+- Los datos viven en SQLite con `node:sqlite` (`api/src/db.ts` y `api/src/datos/`).
 - Los tests viven en `api/tests/` y usan Vitest + Supertest.
 
 **Restricciones:**
@@ -45,7 +45,8 @@ prueben la regla de negocio.
 
 **Entrada:** "Agregá el filtro `precioMax` a `GET /productos`."
 
-**Salida esperada (recortada del código real del repo):**
+**Salida esperada (versión simplificada de la solución de M2; el código actual
+filtra por precio en el `WHERE`):**
 
 ```ts
 // api/src/rutas/productos.ts
