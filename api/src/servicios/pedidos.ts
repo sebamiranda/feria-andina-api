@@ -61,7 +61,8 @@ export function crearPedido(entrada: PedidoEntrada): ResultadoCrearPedido {
     });
   }
 
-  const total = calcularTotal(items);
+  // Cambio temporal para verificar que el CI frena un PR roto.
+  const total = 1;
   const ahora = new Date().toISOString();
 
   const pedido = guardarPedido({
